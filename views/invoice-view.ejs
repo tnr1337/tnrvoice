@@ -1,0 +1,84 @@
+<%- include('_head') %>
+<div class="row">
+  <h1><%= invoice.number %></h1>
+  <div>
+    <a href="/invoices/<%= invoice.id %>/pdf" class="btn" target="_blank">View PDF</a>
+    <% if (invoice.status === 'draft') { %>
+      <a href="/invoices/<%= invoice.id %>/edit" class="btn">Edit</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="kv">
+  <div><span class="k">Status</span><span class="badge badge-<%= invoice.status %>"><%= invoice.status %></span></div>
+  <div><span class="k">Client</span><span><%= invoice.client_name %></span></div>
+  <div><span class="k">Email</span><span><%= invoice.client_email %></span></div>
+  <div><span class="k">Issued</span><span><%= helpers.formatDate(invoice.issue_date) %></span></div>
+  <div><span class="k">Due</span><span><%= helpers.formatDate(invoice.due_date) %></span></div>
+  <% if (invoice.sent_at) { %><div><span class="k">Sent</span><span><%= helpers.formatDate(invoice.sent_at.slice(0,10)) %></span></div><% } %>
+  <% if (invoice.paid_at) { %><div><span class="k">Paid</span><span><%= helpers.formatDate(invoice.paid_at.slice(0,10)) %></span></div><% } %>
+</div>
+
+<% if (invoice.notes) { %>
+<div class="panel"><strong>Notes:</strong><br><%= invoice.notes %></div>
+<% } %>
+
+<table class="grid">
+  <thead>
+    <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Tax %</th><th class="num">Net</th><th class="num">Tax</th><th class="num">Total</th></tr>
+  </thead>
+  <tbody>
+    <% invoice.lines.forEach(l => { const c = calc.computeLine(l); %>
+    <tr>
+      <td><%= l.description %></td>
+      <td class="num"><%= l.qty %></td>
+      <td class="num"><%= helpers.formatMoney(l.unit_price, invoice.client_currency) %></td>
+      <td class="num"><%= l.tax_percent %>%</td>
+      <td class="num"><%= helpers.formatMoney(c.net, invoice.client_currency) %></td>
+      <td class="num"><%= helpers.formatMoney(c.tax, invoice.client_currency) %></td>
+      <td class="num"><%= helpers.formatMoney(c.total, invoice.client_currency) %></td>
+    </tr>
+    <% }); %>
+  </tbody>
+  <tfoot>
+    <tr><td colspan="4" class="num r">Subtotal</td><td class="num" colspan="3"><%= helpers.formatMoney(invoice.totals.subtotal, invoice.client_currency) %></td></tr>
+    <tr><td colspan="4" class="num r">Tax</td><td class="num" colspan="3"><%= helpers.formatMoney(invoice.totals.tax, invoice.client_currency) %></td></tr>
+    <tr class="strong"><td colspan="4" class="num r">Total due</td><td class="num" colspan="3"><%= helpers.formatMoney(invoice.totals.total, invoice.client_currency) %></td></tr>
+  </tfoot>
+</table>
+
+<% if (invoice.stripe_payment_link) { %>
+<div class="panel">
+  <strong>Stripe payment link:</strong>
+  <a href="<%= invoice.stripe_payment_link %>" target="_blank"><%= invoice.stripe_payment_link %></a>
+</div>
+<% } %>
+
+<div class="actions">
+  <% if (invoice.status === 'draft') { %>
+    <form method="post" action="/invoices/<%= invoice.id %>/send" class="inline">
+      <button type="submit" class="btn">Send by email (sets status to sent)</button>
+    </form>
+    <form method="post" action="/invoices/<%= invoice.id %>/stripe-link" class="inline">
+      <button type="submit" class="btn">Generate Stripe link</button>
+    </form>
+    <form method="post" action="/invoices/<%= invoice.id %>/delete" class="inline" onsubmit="return confirm('Delete this draft invoice?');">
+      <button type="submit" class="btn-link">Delete</button>
+    </form>
+  <% } else if (invoice.status === 'sent') { %>
+    <form method="post" action="/invoices/<%= invoice.id %>/mark-paid" class="inline">
+      <button type="submit" class="btn">Mark paid</button>
+    </form>
+    <form method="post" action="/invoices/<%= invoice.id %>/send" class="inline">
+      <button type="submit" class="btn-link">Resend email</button>
+    </form>
+    <form method="post" action="/invoices/<%= invoice.id %>/stripe-link" class="inline">
+      <button type="submit" class="btn-link">Regenerate Stripe link</button>
+    </form>
+  <% } else if (invoice.status === 'paid') { %>
+    <form method="post" action="/invoices/<%= invoice.id %>/mark-unpaid" class="inline">
+      <button type="submit" class="btn-link">Mark unpaid (revert to sent)</button>
+    </form>
+  <% } %>
+</div>
+<%- include('_foot') %>

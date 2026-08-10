@@ -1,0 +1,6 @@
+Mon, 10 Aug 2026 01:40:51 GMT express deprecated res.location("back"): use res.location(req.get("Referrer") || "/") and refer to https://dub.sh/security-redirect for best practices at src\server.js:303:7
+Mon, 10 Aug 2026 01:40:51 GMT express deprecated res.location("back"): use res.location(req.get("Referrer") || "/") and refer to https://dub.sh/security-redirect for best practices at src\server.js:312:7
+Send failed: Error: SMTP not configured. Set SMTP_* in .env.
+    at sendInvoiceMail (C:\Users\TNR\Documents\Default Project\src\mailer.js:25:17)
+    at C:\Users\TNR\Documents\Default Project\src\server.js:369:11
+^C

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= invoice.number %></title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 0; font-size: 12px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    .logo { max-width: 200px; max-height: 80px; }
+    .business { text-align: right; line-height: 1.5; }
+    .business .name { font-weight: 700; font-size: 14px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .doc-meta { color: #555; margin-bottom: 20px; }
+    .bill-to { margin-bottom: 20px; }
+    .bill-to .label { text-transform: uppercase; letter-spacing: .05em; font-size: 10px; color: #777; margin-bottom: 4px; }
+    .bill-to .name { font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e5e5e5; }
+    th { background: #f5f5f5; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    tfoot td { border-bottom: none; font-weight: 600; }
+    tfoot tr.total td { font-size: 14px; border-top: 2px solid #333; }
+    .totals { width: 320px; margin-left: auto; }
+    .totals td { border-bottom: 1px solid #eee; padding: 6px 10px; }
+    .totals tr.total td { border-top: 2px solid #333; font-size: 14px; }
+    .section { margin-top: 24px; font-size: 11px; line-height: 1.5; }
+    .section h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #555; }
+    .terms { color: #333; }
+    .bank { white-space: pre-line; background: #fafafa; border: 1px solid #eee; padding: 10px 12px; border-radius: 4px; }
+    .stripe { margin-top: 12px; }
+    .stripe a { display: inline-block; padding: 8px 14px; background: #635bff; color: #fff; text-decoration: none; border-radius: 4px; font-weight: 600; }
+    .footer { margin-top: 36px; padding-top: 12px; border-top: 1px solid #eee; color: #888; font-size: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <% if (config.business && config.business.logoDataUri) { %>
+        <img class="logo" src="<%= config.business.logoDataUri %>" alt="logo">
+      <% } else { %>
+        <div style="font-size:18px;font-weight:700;"><%= config.business.name %></div>
+      <% } %>
+    </div>
+    <div class="business">
+      <div class="name"><%= config.business.name %></div>
+      <div><%= config.business.address %></div>
+      <div><%= config.business.email %><% if (config.business.phone) { %> &middot; <%= config.business.phone %><% } %></div>
+    </div>
+  </div>
+
+  <h1>Invoice <%= invoice.number %></h1>
+  <div class="doc-meta">
+    Issued: <%= helpers.formatDate(invoice.issue_date) %> &nbsp;|&nbsp;
+    Due: <%= helpers.formatDate(invoice.due_date) %>
+  </div>
+
+  <div class="bill-to">
+    <div class="label">Bill to</div>
+    <div class="name"><%= invoice.client_name %></div>
+    <div><%= invoice.client_email %></div>
+    <% if (invoice.client_address) { %><div style="white-space:pre-line"><%= invoice.client_address %></div><% } %>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit price</th>
+        <th class="num">Tax %</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% invoice.lines.forEach(l => { const c = calc.computeLine(l); %>
+      <tr>
+        <td><%= l.description %></td>
+        <td class="num"><%= l.qty %></td>
+        <td class="num"><%= helpers.formatMoney(l.unit_price, invoice.client_currency) %></td>
+        <td class="num"><%= l.tax_percent %>%</td>
+        <td class="num"><%= helpers.formatMoney(c.total, invoice.client_currency) %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="num"><%= helpers.formatMoney(invoice.totals.subtotal, invoice.client_currency) %></td></tr>
+    <tr><td>Tax</td><td class="num"><%= helpers.formatMoney(invoice.totals.tax, invoice.client_currency) %></td></tr>
+    <tr class="total"><td>Total due</td><td class="num"><%= helpers.formatMoney(invoice.totals.total, invoice.client_currency) %></td></tr>
+  </table>
+
+  <% if (invoice.notes) { %>
+    <div class="section">
+      <h3>Notes</h3>
+      <div style="white-space:pre-line"><%= invoice.notes %></div>
+    </div>
+  <% } %>
+
+  <div class="section">
+    <h3>Payment terms</h3>
+    <div class="terms"><%= config.paymentTerms %></div>
+  </div>
+
+  <div class="section">
+    <h3>Bank details</h3>
+    <div class="bank">
+      <% if (config.bankDetails.accountName) { %>Account name: <%= config.bankDetails.accountName %><br><% } %>
+      <% if (config.bankDetails.bank) { %>Bank: <%= config.bankDetails.bank %><br><% } %>
+      <% if (config.bankDetails.accountNumber) { %>Account number: <%= config.bankDetails.accountNumber %><br><% } %>
+      <% if (config.bankDetails.routing) { %>Routing: <%= config.bankDetails.routing %><br><% } %>
+      <% if (config.bankDetails.iban) { %>IBAN: <%= config.bankDetails.iban %><br><% } %>
+      <% if (config.bankDetails.swift) { %>SWIFT/BIC: <%= config.bankDetails.swift %><% } %>
+    </div>
+  </div>
+
+  <% if (invoice.stripe_payment_link) { %>
+    <div class="section stripe">
+      <h3>Pay online</h3>
+      <a href="<%= invoice.stripe_payment_link %>">Pay <%= helpers.formatMoney(invoice.totals.total, invoice.client_currency) %> with Stripe</a>
+      <div style="margin-top:6px;color:#777;font-size:10px;"><%= invoice.stripe_payment_link %></div>
+    </div>
+  <% } %>
+
+  <div class="footer">
+    <%= config.business.name %> &middot; <%= invoice.number %> &middot; <%= helpers.formatDate(invoice.issue_date) %>
+  </div>
+</body>
+</html>

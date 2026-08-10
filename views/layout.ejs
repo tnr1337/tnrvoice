@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'tnrvoice' %></title>
+  <link rel="stylesheet" href="/public/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/dashboard">tnrvoice</a>
+    </div>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/invoices">Invoices</a>
+      <a href="/invoices/new">New invoice</a>
+      <a href="/clients">Clients</a>
+      <a href="/settings">Settings</a>
+    </nav>
+  </header>
+  <main class="container">
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert error"><%= error %></div>
+    <% } %>
+    <% if (typeof saved !== 'undefined' && saved) { %>
+      <div class="alert ok">Saved.</div>
+    <% } %>
+    <%- body %>
+  </main>
+  <footer class="footer">
+    <span>tnrvoice &middot; localhost-only &middot; no accounts, no telemetry</span>
+  </footer>
+</body>
+</html>

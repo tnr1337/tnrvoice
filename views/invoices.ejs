@@ -1,0 +1,35 @@
+<%- include('_head') %>
+<div class="row">
+  <h1>Invoices</h1>
+  <a href="/invoices/new" class="btn">+ New invoice</a>
+</div>
+
+<% if (invoices.length === 0) { %>
+  <p class="muted">No invoices yet.</p>
+<% } else { %>
+<table class="grid">
+  <thead>
+    <tr>
+      <th>Number</th><th>Client</th><th>Status</th>
+      <th class="num">Subtotal</th><th class="num">Tax</th><th class="num">Total</th>
+      <th>Issued</th><th>Due</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% invoices.forEach(i => { %>
+    <tr>
+      <td><a href="/invoices/<%= i.id %>"><%= i.number %></a></td>
+      <td><%= i.client_name %></td>
+      <td><span class="badge badge-<%= i.status %>"><%= i.status %></span></td>
+      <td class="num"><%= helpers.formatMoney(i.totals.subtotal, i.currency) %></td>
+      <td class="num"><%= helpers.formatMoney(i.totals.tax, i.currency) %></td>
+      <td class="num"><strong><%= helpers.formatMoney(i.totals.total, i.currency) %></strong></td>
+      <td><%= helpers.formatDate(i.issue_date) %></td>
+      <td><%= helpers.formatDate(i.due_date) %></td>
+      <td><a href="/invoices/<%= i.id %>">Open</a></td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>
+<%- include('_foot') %>

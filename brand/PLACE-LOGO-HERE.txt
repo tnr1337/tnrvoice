@@ -1,0 +1,10 @@
+Place your logo file here (e.g. logo.png, logo.jpg).
+
+The default config references /brand/logo.png. After dropping a file in,
+open http://localhost:4840/settings and verify the logo URL.
+
+For PDF embedding, set business.logoDataUri in config.json to a base64
+data URI like:
+  data:image/png;base64,iVBORw0K...=
+(Puppeteer cannot reliably fetch a localhost URL in headless mode, so a
+data URI is the most robust way to get a logo into the invoice PDF.)

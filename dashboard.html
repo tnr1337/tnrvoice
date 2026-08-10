@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/public/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><a href="/dashboard">mini-invoice</a></div>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/invoices">Invoices</a>
+      <a href="/invoices/new">New invoice</a>
+      <a href="/clients">Clients</a>
+      <a href="/settings">Settings</a>
+    </nav>
+  </header>
+  <main class="container">
+
+<h1>Dashboard</h1>
+<p class="muted">Today: Aug 10, 2026</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Outstanding (draft + sent)</div>
+    <div class="card-value">$1,398.00</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Open invoices</div>
+    <div class="card-value">1</div>
+  </div>
+</div>
+
+<h2>Unpaid invoices</h2>
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>Number</th>
+      <th>Client</th>
+      <th>Status</th>
+      <th class="num">Amount</th>
+      <th>Issued</th>
+      <th>Due</th>
+      <th class="num">Days outstanding</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    
+    <tr class="">
+      <td><a href="/invoices/1">INV-2026-001</a></td>
+      <td>Acme Inc</td>
+      <td><span class="badge badge-draft">draft</span></td>
+      <td class="num">$1,398.00</td>
+      <td>Aug 10, 2026</td>
+      <td>Aug 24, 2026</td>
+      <td class="num">-</td>
+      <td><a href="/invoices/1">Open</a></td>
+    </tr>
+    
+  </tbody>
+</table>
+
+  </main>
+  <footer class="footer"><span>mini-invoice &middot; localhost-only &middot; no accounts, no telemetry</span></footer>
+</body>
+</html>
+
+

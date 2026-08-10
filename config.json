@@ -1,0 +1,28 @@
+{
+  "business": {
+    "name": "Your Name LLC",
+    "email": "you@example.com",
+    "phone": "+1-555-0100",
+    "address": "123 Main St, Suite 100, Springfield, ST 00000",
+    "logoUrl": "/brand/logo.png",
+    "logoDataUri": ""
+  },
+  "paymentTerms": "Net 14. Payment due within 14 days of the invoice date.",
+  "bankDetails": {
+    "bank": "Example Bank",
+    "accountName": "Your Name LLC",
+    "accountNumber": "0000 0000 0000 0000",
+    "routing": "123456789",
+    "iban": "",
+    "swift": ""
+  },
+  "currencyDefaults": {
+    "symbol": "$",
+    "code": "USD"
+  },
+  "numbering": {
+    "prefix": "INV-",
+    "useInvoiceYear": true,
+    "pad": 3
+  }
+}

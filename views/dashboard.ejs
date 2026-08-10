@@ -1,0 +1,49 @@
+<%- include('_head') %>
+<h1>Dashboard</h1>
+<p class="muted">Today: <%= helpers.formatDate(today) %></p>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Outstanding (draft + sent)</div>
+    <div class="card-value"><%= helpers.formatMoney(totalOutstanding, (invoices[0] && invoices[0].currency) || 'USD') %></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Open invoices</div>
+    <div class="card-value"><%= invoices.length %></div>
+  </div>
+</div>
+
+<h2>Unpaid invoices</h2>
+<% if (invoices.length === 0) { %>
+  <p class="muted">No draft or sent invoices. Everything is paid.</p>
+<% } else { %>
+<table class="grid">
+  <thead>
+    <tr>
+      <th>Number</th>
+      <th>Client</th>
+      <th>Status</th>
+      <th class="num">Amount</th>
+      <th>Issued</th>
+      <th>Due</th>
+      <th class="num">Days outstanding</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% invoices.forEach(i => { %>
+    <tr class="<%= i.overdue ? 'overdue' : '' %>">
+      <td><a href="/invoices/<%= i.id %>"><%= i.number %></a></td>
+      <td><%= i.client_name %></td>
+      <td><span class="badge badge-<%= i.status %>"><%= i.status %></span></td>
+      <td class="num"><%= helpers.formatMoney(i.totals.total, i.currency) %></td>
+      <td><%= helpers.formatDate(i.issue_date) %></td>
+      <td><%= helpers.formatDate(i.due_date) %><% if (i.overdue) { %> <span class="tag">overdue <%= i.daysPastDue %>d</span><% } %></td>
+      <td class="num"><%= i.status === 'sent' ? i.daysOutstanding + 'd' : '-' %></td>
+      <td><a href="/invoices/<%= i.id %>">Open</a></td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>
+<%- include('_foot') %>
